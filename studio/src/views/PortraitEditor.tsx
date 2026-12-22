@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { api, CropTemplate, DraftChange, drafts, fileToBase64, PortraitInfo } from "../api";
 import { ChecksList } from "./Changes";
+import { ReleaseDialog } from "./SyncRelease";
 import { Notice } from "./common";
 
 type SourceKind = "current" | "upload";
@@ -249,6 +250,8 @@ export function PortraitEditor({ characterId }: { characterId: string }) {
           <button class={source === "current" ? "on" : ""} disabled={!info.current} onClick={() => pickSource("current")}>当前立绘重新裁剪</button>
           <button class={source === "upload" ? "on" : ""} disabled={!info.upload} onClick={() => pickSource("upload")}>上传的新立绘</button>
         </div>
+        {info.current?.path && <ReleaseDialog logical={info.current.path}
+          draft={source === "upload" ? imageUrl ?? undefined : undefined} disabled={!!busy} />}
         <label class="upload-btn">
           {busy === "upload" ? "上传中……" : "上传新立绘 PNG"}
           <input type="file" accept="image/png" onChange={(e) => upload((e.target as HTMLInputElement).files?.[0])} />

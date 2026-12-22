@@ -11,6 +11,7 @@ import "./m4.css";
 import "./workshop.css";
 import "./profile.css";
 
+const SyncRelease = lazyView(() => import("./views/SyncRelease"), "SyncRelease");
 const CharacterList = lazyView(() => import("./views/CharacterList"), "CharacterList");
 const CharacterDetailView = lazyView(() => import("./views/CharacterDetail"), "CharacterDetailView");
 const BossWorkshop = lazyView(() => import("./views/boss/BossWorkshop"), "BossWorkshop");
@@ -71,11 +72,12 @@ function App() {
         <nav class="works" aria-label="一级工作">
           <a class={route.work === "content" ? "active" : ""} href="#/content/characters">编辑内容</a>
           <a class={route.work === "patches" ? "active" : ""} href="#/patches">补丁管理</a>
+          <a class={route.work === "sync-release" ? "active" : ""} href="#/sync-release">打包发布</a>
           <a class={route.work === "opening" ? "active" : ""} href="#/opening">开服台</a>
           <a class={route.work === "corridor" ? "active" : ""} href="#/corridor/overview">深渊回廊</a>
         </nav>
         <div class="topbar-right">
-          <ClientProfilePicker />
+          {route.work !== "sync-release" && <ClientProfilePicker />}
           <button class={"lookup-toggle" + (toolsOpen ? " on" : "")} onClick={() => setToolsOpen(!toolsOpen)}
             title="链视图、ID 占用查询、下一个资源版本">
             工具
@@ -86,7 +88,7 @@ function App() {
           </button>
         </div>
       </header>
-      <div class="context-bar">
+      {route.work !== "sync-release" && <div class="context-bar">
         <span title={meta ? `技术细节：kulo active 补丁链之后再叠加 ${meta.source.extraZips.length} 个补丁 ZIP`
           + (meta.source.chain ? `（按补丁链清单 ${meta.source.chain.manifest} 找到 ${meta.source.chain.resolved} 个）` : "") : ""}>
           当前内容：<strong>{meta?.source.view ?? "测试服"}</strong>
@@ -112,7 +114,7 @@ function App() {
         ) : null}
         <ReadActivity />
         {metaError ? <span class="error-text">后端不可用：{metaError}</span> : null}
-      </div>
+      </div>}
       {route.work === "content" ? (
         <div class="workshop-tabs" role="tablist" aria-label="工坊">
           <a role="tab" class={route.shop === "characters" ? "active" : ""} href={href({ work: "content", shop: "characters" })}>
@@ -131,7 +133,7 @@ function App() {
       ) : null}
       <div class="layout">
         <main class="main">
-          {route.work === "corridor" ? (
+          {route.work === "sync-release" ? <SyncRelease /> : route.work === "corridor" ? (
             <Corridor key={route.page ?? "overview"} page={route.page ?? "overview"} id={route.id} />
           ) : route.work === "opening" ? (
             <OpeningConsole />

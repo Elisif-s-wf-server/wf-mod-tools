@@ -14,6 +14,7 @@ export type Route =
   | { work: "content"; shop: "scratch"; id?: string; tab?: string; sub?: string }
   | { work: "content"; shop: "weapons"; id?: string; tab?: string; sub?: string }
   | { work: "patches"; archive?: string }
+  | { work: "sync-release" }
   | { work: "opening" }
   | { work: "corridor"; page?: string; id?: string };
 
@@ -23,6 +24,7 @@ export function parse(hash: string): Route {
   if (parts[0] === "character" && parts[1])
     return { work: "content", shop: "characters", id: parts[1], tab: parts[2], sub: parts[3] };
   if (parts[0] === "patches") return { work: "patches", archive: parts[1] };
+  if (parts[0] === "sync-release") return { work: "sync-release" };
   if (parts[0] === "opening") return { work: "opening" };
   // #/corridor/<page>[/<id>]  深渊回廊内容编辑
   if (parts[0] === "corridor") return { work: "corridor", page: parts[1], id: parts[2] };
@@ -45,6 +47,7 @@ export function parse(hash: string): Route {
 
 export function href(route: Route): string {
   if (route.work === "patches") return "#/patches" + (route.archive ? "/" + encodeURIComponent(route.archive) : "");
+  if (route.work === "sync-release") return "#/sync-release";
   if (route.work === "opening") return "#/opening";
   if (route.work === "corridor") return "#/corridor" + (route.page ? "/" + route.page + (route.id ? "/" + encodeURIComponent(route.id) : "") : "");
   if (route.shop === "boss") {
