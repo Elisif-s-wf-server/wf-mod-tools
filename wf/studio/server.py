@@ -118,6 +118,8 @@ class StudioApp:
         from .deliver_routes import DeliverRoutes
         self.deliveries = DeliverRoutes(self, server_dir, default_provides=default_provides)
         self.routes.extend(self.deliveries.routes())
+        from .sync_routes import routes as sync_routes
+        self.routes.extend(sync_routes())
         from .boss_routes import BossRoutes
         self.boss = BossRoutes(self, server_dir, default_provides)
         self.routes.extend(self.boss.routes())
